@@ -434,8 +434,8 @@ object HomeWidgets {
         h: Hour,
         unit: String,
     ): String {
-        val status = Lang.get(
-            context,
+        val w = Lang.words(context)
+        val status = w.get(
             when (assessment.status) {
                 DroneConditions.Status.GO -> R.string.drone_go
                 DroneConditions.Status.CAUTION -> R.string.drone_caution
@@ -444,42 +444,41 @@ object HomeWidgets {
         )
         val detail = when (assessment.status) {
             DroneConditions.Status.GO -> when (assessment.light) {
-                DroneConditions.LightQuality.CLEAR -> Lang.get(context, R.string.drone_light_clear)
-                DroneConditions.LightQuality.PARTLY -> Lang.get(context, R.string.drone_light_partly)
-                DroneConditions.LightQuality.FLAT -> Lang.get(context, R.string.drone_light_flat)
+                DroneConditions.LightQuality.CLEAR -> w.get(R.string.drone_light_clear)
+                DroneConditions.LightQuality.PARTLY -> w.get(R.string.drone_light_partly)
+                DroneConditions.LightQuality.FLAT -> w.get(R.string.drone_light_flat)
                 DroneConditions.LightQuality.DARK -> ""
             }
             else -> when (assessment.reason) {
-                DroneConditions.Reason.GUSTS -> Lang.get(
-                    context, R.string.drone_reason_gusts, "${Wind.value(h.gust, unit)} ${Wind.label(unit)}",
+                DroneConditions.Reason.GUSTS -> w.get(
+                    R.string.drone_reason_gusts, "${Wind.value(h.gust, unit)} ${Wind.label(unit)}",
                 )
-                DroneConditions.Reason.WIND -> Lang.get(
-                    context, R.string.drone_reason_wind, "${Wind.value(h.wind, unit)} ${Wind.label(unit)}",
+                DroneConditions.Reason.WIND -> w.get(
+                    R.string.drone_reason_wind, "${Wind.value(h.wind, unit)} ${Wind.label(unit)}",
                 )
-                DroneConditions.Reason.PRECIP -> Lang.get(context, R.string.drone_reason_precip)
-                DroneConditions.Reason.THUNDER -> Lang.get(context, R.string.drone_reason_thunder)
-                DroneConditions.Reason.COLD -> Lang.get(context, R.string.drone_reason_cold)
-                DroneConditions.Reason.FOG -> Lang.get(context, R.string.drone_reason_fog)
+                DroneConditions.Reason.PRECIP -> w.get(R.string.drone_reason_precip)
+                DroneConditions.Reason.THUNDER -> w.get(R.string.drone_reason_thunder)
+                DroneConditions.Reason.COLD -> w.get(R.string.drone_reason_cold)
+                DroneConditions.Reason.FOG -> w.get(R.string.drone_reason_fog)
                 DroneConditions.Reason.NONE -> ""
             }
         }
         return if (detail.isEmpty()) {
-            Lang.get(context, R.string.drone_line_short, status)
+            w.get(R.string.drone_line_short, status)
         } else {
-            Lang.get(context, R.string.drone_line, status, detail)
+            w.get(R.string.drone_line, status, detail)
         }
     }
 
     private fun phenomenonLine(context: Context, alert: DroneConditions.PhenomenonAlert): String {
-        val time = Lang.words(context).time(alert.targetTimeMs, zone)
+        val w = Lang.words(context)
+        val time = w.time(alert.targetTimeMs, zone)
         return when (alert.kind) {
-            DroneConditions.PhenomenonKind.RIME_FROST -> Lang.get(
-                context,
+            DroneConditions.PhenomenonKind.RIME_FROST -> w.get(
                 if (alert.isTomorrow) R.string.drone_rime_tomorrow else R.string.drone_rime_today,
                 time,
             )
-            DroneConditions.PhenomenonKind.SEA_SMOKE -> Lang.get(
-                context,
+            DroneConditions.PhenomenonKind.SEA_SMOKE -> w.get(
                 if (alert.isTomorrow) R.string.drone_seasmoke_tomorrow else R.string.drone_seasmoke_today,
                 alert.score,
                 time,
