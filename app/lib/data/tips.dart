@@ -10,6 +10,7 @@ import 'country.dart';
 import 'sun.dart';
 import 'place_time.dart';
 import 'language.dart';
+import '../ui/home_widgets.dart' show DronePreview, dronePreviewNotifier;
 
 /// Vardagstipsens slag; var och ett kan stängas av i inställningarna.
 enum TipKind { car, garden, aurora, mushroom, drone }
@@ -261,7 +262,25 @@ List<Tip> dailyTips({
   }
 
   if (enabled.contains(TipKind.drone)) {
-    _addDroneTips(tips, hours: hours, now: now, today: today, lat: lat, lon: lon, sunFor: sunFor);
+    final preview = dronePreviewNotifier.value;
+    if (preview != DronePreview.live) {
+      final tomorrow = today.add(const Duration(days: 1));
+      final rise =
+          sunFor(tomorrow).rise ??
+          DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 8, 30);
+      tips.add(
+        Tip(
+          'drone-preview-${preview.name}',
+          TipKind.drone,
+          preview == DronePreview.rime
+              ? tr.tipDroneRime(tr.dayTomorrow, _hm(rise))
+              : tr.tipDroneSeaSmoke(88, tr.dayTomorrow, _hm(rise)),
+          today,
+        ),
+      );
+    } else {
+      _addDroneTips(tips, hours: hours, now: now, today: today, lat: lat, lon: lon, sunFor: sunFor);
+    }
   }
   return tips;
 }

@@ -2977,4 +2977,20 @@ class AppLocalizationsSv extends AppLocalizations {
   String tipDroneSeaSmoke(int score, String when, String time) {
     return 'Chans till sjörök ($score %) $when vid gryningen ($time).';
   }
+
+  @override
+  String get footerForkNotice =>
+      'Modifierad drönar-fork (GooGit/himla-weather-fork) med flygstatus, rimfrost och sjörök.';
+
+  @override
+  String get widgetDronePreview => 'Förhandsvisa fenomen';
+
+  @override
+  String get widgetDronePreviewLive => 'Live';
+
+  @override
+  String get widgetDronePreviewRime => 'Rimfrost';
+
+  @override
+  String get widgetDronePreviewSeaSmoke => 'Sjörök';
 }

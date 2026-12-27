@@ -223,6 +223,20 @@ object HomeWidgets {
         updateAll(context)
     }
 
+    /** Förhandsvisning av fenomen på widgeten: "live", "rime" eller "seasmoke". */
+    fun droneDemo(context: Context): String =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("drone_demo", "live")
+            ?.takeIf { it == "rime" || it == "seasmoke" } ?: "live"
+
+    fun setDroneDemo(context: Context, mode: String) {
+        val clean = when (mode) {
+            "rime", "seasmoke" -> mode
+            else -> "live"
+        }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("drone_demo", clean).apply()
+        updateAll(context)
+    }
+
     /** Appens nya väder: sparas och alla widgetar ritas om. */
     fun save(context: Context, json: String) {
         write(context, json)
@@ -591,10 +605,25 @@ object HomeWidgets {
         } else {
             null
         }
-        val phenomenon = if (droneOn && data != null) {
-            DroneConditions.bestPhenomenon(data, now, zone)
-        } else {
-            null
+        val demo = droneDemo(context)
+        val tomorrowRise = days.firstOrNull { it.date > today }?.rise ?: (today + 32 * 3_600_000L)
+        val phenomenon = when {
+            !droneOn || data == null -> null
+            demo == "rime" -> DroneConditions.PhenomenonAlert(
+                kind = DroneConditions.PhenomenonKind.RIME_FROST,
+                score = 92,
+                targetTimeMs = tomorrowRise,
+                isTomorrow = true,
+                highConfidence = true,
+            )
+            demo == "seasmoke" -> DroneConditions.PhenomenonAlert(
+                kind = DroneConditions.PhenomenonKind.SEA_SMOKE,
+                score = 88,
+                targetTimeMs = tomorrowRise,
+                isTomorrow = true,
+                highConfidence = true,
+            )
+            else -> DroneConditions.bestPhenomenon(data, now, zone)
         }
         return Frame(
             data, now, theme, hours,

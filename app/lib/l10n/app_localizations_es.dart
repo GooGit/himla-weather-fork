@@ -3007,4 +3007,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String tipDroneSeaSmoke(int score, String when, String time) {
     return 'Probabilidad de humo marino ($score%) $when al amanecer ($time).';
   }
+
+  @override
+  String get footerForkNotice =>
+      'Fork modificado para dron (GooGit/himla-weather-fork) con estado de vuelo, cencellada y humo marino.';
+
+  @override
+  String get widgetDronePreview => 'Vista previa de aviso';
+
+  @override
+  String get widgetDronePreviewLive => 'En vivo';
+
+  @override
+  String get widgetDronePreviewRime => 'Cencellada';
+
+  @override
+  String get widgetDronePreviewSeaSmoke => 'Humo marino';
 }

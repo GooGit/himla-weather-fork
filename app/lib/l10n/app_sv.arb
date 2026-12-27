@@ -3962,5 +3962,25 @@
         "type": "String"
       }
     }
+  },
+  "footerForkNotice": "Modifierad drönar-fork (GooGit/himla-weather-fork) med flygstatus, rimfrost och sjörök.",
+  "@footerForkNotice": {
+    "description": "Notis i sidfoten om att appen är en modifierad fork."
+  },
+  "widgetDronePreview": "Förhandsvisa fenomen",
+  "@widgetDronePreview": {
+    "description": "Rubrik under Drönarläge på sidan Widgetar."
+  },
+  "widgetDronePreviewLive": "Live",
+  "@widgetDronePreviewLive": {
+    "description": "Val i förhandsvisningen: riktiga data."
+  },
+  "widgetDronePreviewRime": "Rimfrost",
+  "@widgetDronePreviewRime": {
+    "description": "Val i förhandsvisningen: rimfrost."
+  },
+  "widgetDronePreviewSeaSmoke": "Sjörök",
+  "@widgetDronePreviewSeaSmoke": {
+    "description": "Val i förhandsvisningen: sjörök."
   }
 }

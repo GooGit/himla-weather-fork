@@ -4323,6 +4323,21 @@ abstract class AppLocalizations {
 
   /// Tips om sjörök / älvdimma för drönarfoto.
   String tipDroneSeaSmoke(int score, String when, String time);
+
+  /// Notis i sidfoten om att detta är en modifierad drönar-fork.
+  String get footerForkNotice;
+
+  /// Rubrik för förhandsvisning av fenomen på sidan Widgetar.
+  String get widgetDronePreview;
+
+  /// Förhandsvisning av: visa riktiga data.
+  String get widgetDronePreviewLive;
+
+  /// Förhandsvisning: rimfrost.
+  String get widgetDronePreviewRime;
+
+  /// Förhandsvisning: sjörök.
+  String get widgetDronePreviewSeaSmoke;
 }
 
 class _AppLocalizationsDelegate

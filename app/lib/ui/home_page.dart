@@ -184,6 +184,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     HomeCountry.notifier.addListener(_settingsChanged);
     Places.notifier.addListener(_placeChanged);
     TipDismissals.notifier.addListener(_settingsChanged);
+    dronePreviewNotifier.addListener(_settingsChanged);
   }
 
   /// Platsen som visas (index bland de sparade, null = min position).
@@ -314,6 +315,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   void dispose() {
     Places.notifier.removeListener(_placeChanged);
     TipDismissals.notifier.removeListener(_settingsChanged);
+    dronePreviewNotifier.removeListener(_settingsChanged);
     AppSettings.notifier.removeListener(_settingsChanged);
     HomeCountry.notifier.removeListener(_settingsChanged);
     WidgetsBinding.instance.removeObserver(this);

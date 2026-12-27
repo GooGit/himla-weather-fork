@@ -703,5 +703,10 @@
   "setTipDrone": "Dronefoto",
   "setTipDroneHint": "Giver tips når forholdene er gode for rimfrost eller sørøg ved daggry.",
   "tipDroneRime": "Gode chancer for rimfrost på træerne {when} (solopgang {time}).",
-  "tipDroneSeaSmoke": "Chance for sørøg ({score} %) {when} ved daggry ({time})."
+  "tipDroneSeaSmoke": "Chance for sørøg ({score} %) {when} ved daggry ({time}).",
+  "footerForkNotice": "Modificeret drone-fork (GooGit/himla-weather-fork) med flyvestatus, rimfrost og sørøg.",
+  "widgetDronePreview": "Forhåndsvis varsel",
+  "widgetDronePreviewLive": "Live",
+  "widgetDronePreviewRime": "Rimfrost",
+  "widgetDronePreviewSeaSmoke": "Sørøg"
 }

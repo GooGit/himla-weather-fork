@@ -703,5 +703,10 @@
   "setTipDrone": "Fotografía con dron",
   "setTipDroneHint": "Avisa cuando hay buenas condiciones de cencellada o humo marino al amanecer.",
   "tipDroneRime": "Buena probabilidad de cencellada en los árboles {when} (amanecer {time}).",
-  "tipDroneSeaSmoke": "Probabilidad de humo marino ({score}%) {when} al amanecer ({time})."
+  "tipDroneSeaSmoke": "Probabilidad de humo marino ({score}%) {when} al amanecer ({time}).",
+  "footerForkNotice": "Fork modificado para dron (GooGit/himla-weather-fork) con estado de vuelo, cencellada y humo marino.",
+  "widgetDronePreview": "Vista previa de aviso",
+  "widgetDronePreviewLive": "En vivo",
+  "widgetDronePreviewRime": "Cencellada",
+  "widgetDronePreviewSeaSmoke": "Humo marino"
 }

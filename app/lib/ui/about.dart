@@ -342,6 +342,8 @@ class _AboutFooterState extends State<AboutFooter> {
         ),
         const SizedBox(height: 6),
         Text(tr.footerText(appName), style: style(FontWeight.w600)),
+        const SizedBox(height: 6),
+        Text(tr.footerForkNotice, style: style(FontWeight.w700)),
         const SizedBox(height: 12),
         // En tydlig knapp, inte bara understruken text, och bredvid
         // "Bjud på en kaffe" i samma dämpade stil (inte i Play-bygget).

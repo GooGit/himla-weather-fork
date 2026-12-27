@@ -261,3 +261,28 @@ Future<void> setHomeWidgetDroneMode(bool on) async {
     // Inte Android.
   }
 }
+
+/// Förhandsvisning av drönarfenomen på widgeten och i appens tips.
+enum DronePreview { live, rime, seasmoke }
+
+final dronePreviewNotifier = ValueNotifier<DronePreview>(DronePreview.live);
+
+Future<DronePreview> homeWidgetDroneDemo() async {
+  try {
+    final name = await _channel.invokeMethod<String>('droneDemo');
+    final mode = DronePreview.values.asNameMap()[name] ?? DronePreview.live;
+    dronePreviewNotifier.value = mode;
+    return mode;
+  } on MissingPluginException {
+    return dronePreviewNotifier.value;
+  }
+}
+
+Future<void> setHomeWidgetDroneDemo(DronePreview mode) async {
+  dronePreviewNotifier.value = mode;
+  try {
+    await _channel.invokeMethod('setDroneDemo', {'mode': mode.name});
+  } on MissingPluginException {
+    // Inte Android.
+  }
+}

@@ -703,5 +703,10 @@
   "setTipDrone": "Droonikuvaus",
   "setTipDroneHint": "Vinkkaa kun puissa on huurre- tai aamunkoitossa merisavumahdollisuus.",
   "tipDroneRime": "Hyvä mahdollisuus puuhuurtumiseen {when} (auringonnousu {time}).",
-  "tipDroneSeaSmoke": "Merisavun mahdollisuus ({score} %) {when} aamunkoitossa ({time})."
+  "tipDroneSeaSmoke": "Merisavun mahdollisuus ({score} %) {when} aamunkoitossa ({time}).",
+  "footerForkNotice": "Muokattu droonihaara (GooGit/himla-weather-fork): lentokeli, huurre ja merisavu.",
+  "widgetDronePreview": "Esikatsele ilmiö",
+  "widgetDronePreviewLive": "Live",
+  "widgetDronePreviewRime": "Huurre",
+  "widgetDronePreviewSeaSmoke": "Merisavu"
 }

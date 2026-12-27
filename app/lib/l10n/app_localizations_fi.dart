@@ -3001,4 +3001,20 @@ class AppLocalizationsFi extends AppLocalizations {
   String tipDroneSeaSmoke(int score, String when, String time) {
     return 'Merisavun mahdollisuus ($score %) $when aamunkoitossa ($time).';
   }
+
+  @override
+  String get footerForkNotice =>
+      'Muokattu droonihaara (GooGit/himla-weather-fork): lentokeli, huurre ja merisavu.';
+
+  @override
+  String get widgetDronePreview => 'Esikatsele ilmiö';
+
+  @override
+  String get widgetDronePreviewLive => 'Live';
+
+  @override
+  String get widgetDronePreviewRime => 'Huurre';
+
+  @override
+  String get widgetDronePreviewSeaSmoke => 'Merisavu';
 }

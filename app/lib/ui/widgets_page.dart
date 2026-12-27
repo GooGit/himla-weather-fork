@@ -26,6 +26,7 @@ class _WidgetsPageState extends State<WidgetsPage> {
   WidgetTheme _theme = WidgetTheme.sky;
   WidgetOpacity _opacity = WidgetOpacity.glass;
   bool _droneMode = false;
+  DronePreview _dronePreview = DronePreview.live;
 
   /// Följ med i bakgrunden (Inställningar); null utan Android.
   bool? _follow;
@@ -41,6 +42,9 @@ class _WidgetsPageState extends State<WidgetsPage> {
     });
     homeWidgetDroneMode().then((d) {
       if (mounted) setState(() => _droneMode = d);
+    });
+    homeWidgetDroneDemo().then((m) {
+      if (mounted) setState(() => _dronePreview = m);
     });
     _loadFollow();
   }
@@ -231,6 +235,23 @@ class _WidgetsPageState extends State<WidgetsPage> {
               setHomeWidgetDroneMode(v);
             },
           ),
+          if (_droneMode) ...[
+            const SizedBox(height: 8),
+            Text(tr.widgetDronePreview, style: style(15, FontWeight.w800)),
+            const SizedBox(height: 8),
+            pills(
+              [
+                (DronePreview.live, tr.widgetDronePreviewLive),
+                (DronePreview.rime, tr.widgetDronePreviewRime),
+                (DronePreview.seasmoke, tr.widgetDronePreviewSeaSmoke),
+              ],
+              _dronePreview,
+              (m) {
+                setState(() => _dronePreview = m);
+                setHomeWidgetDroneDemo(m);
+              },
+            ),
+          ],
           for (final (kind, name, w, h, text) in _kinds) ...[
             const SizedBox(height: 16),
             Container(

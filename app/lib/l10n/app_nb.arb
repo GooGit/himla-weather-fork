@@ -703,5 +703,10 @@
   "setTipDrone": "Dronefoto",
   "setTipDroneHint": "Tipser når forholdene ligger til rette for rimfrost eller sjørøyk ved daggry.",
   "tipDroneRime": "Gode sjanser for rimfrost på trærne {when} (soloppgang {time}).",
-  "tipDroneSeaSmoke": "Sjanse for sjørøyk ({score} %) {when} ved daggry ({time})."
+  "tipDroneSeaSmoke": "Sjanse for sjørøyk ({score} %) {when} ved daggry ({time}).",
+  "footerForkNotice": "Modifisert drone-fork (GooGit/himla-weather-fork) med flystatus, rimfrost og sjørøyk.",
+  "widgetDronePreview": "Forhåndsvis varsel",
+  "widgetDronePreviewLive": "Live",
+  "widgetDronePreviewRime": "Rimfrost",
+  "widgetDronePreviewSeaSmoke": "Sjørøyk"
 }
