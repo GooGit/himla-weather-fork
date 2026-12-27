@@ -84,6 +84,26 @@ object DroneConditions {
     }
 
     /**
+     * Overall daytime flight suitability for an upcoming day row in the large widget.
+     */
+    fun evaluateDay(
+        day: HomeWidgets.Day,
+        config: Config = Config(),
+    ): Status {
+        val thunder = day.icon.length >= 4 && day.icon[3] == '1'
+        return when {
+            thunder -> Status.NOGO
+            day.mm >= 2.0 || (day.mm >= 1.0 && day.chance >= 0.5) -> Status.NOGO
+            day.gust > config.cautionMaxGust || day.wind > config.cautionMaxWind -> Status.NOGO
+            day.hi < config.nogoMinTemp -> Status.NOGO
+            day.gust > config.goMaxGust || day.wind > config.goMaxWind -> Status.CAUTION
+            day.mm >= 0.5 || (day.mm >= 0.3 && day.chance >= 0.3) -> Status.CAUTION
+            day.hi < config.cautionMinTemp -> Status.CAUTION
+            else -> Status.GO
+        }
+    }
+
+    /**
      * Active photo light covers [rise - 30 min, set + 30 min] (twilight / golden hour).
      */
     fun lightQuality(

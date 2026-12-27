@@ -153,6 +153,18 @@ Future<void> updateHomeWidgets({
             'hi': d.high,
             'mm': d.precipitation,
             'chance': d.rainChance,
+            'wind': () {
+              final dayH = d.hours.where((h) => h.time.hour >= 6 && h.time.hour < 18);
+              return dayH.isEmpty
+                  ? d.wind
+                  : dayH.map((h) => h.wind).reduce((a, b) => a > b ? a : b);
+            }(),
+            'gust': () {
+              final dayH = d.hours.where((h) => h.time.hour >= 6 && h.time.hour < 18);
+              return dayH.isEmpty
+                  ? d.gusts
+                  : dayH.map((h) => h.gusts).reduce((a, b) => a > b ? a : b);
+            }(),
             'rise': _msOrNull(sunFor(d.date).rise),
             'set': _msOrNull(sunFor(d.date).set),
             'polar': sunFor(d.date).polarNight,

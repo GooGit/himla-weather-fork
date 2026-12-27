@@ -114,6 +114,9 @@ object HomeWidgets {
         val rise: Long?,
         val set: Long?,
         val polar: Boolean,
+        val chance: Double = 0.0,
+        val wind: Double = 0.0,
+        val gust: Double = 0.0,
     )
 
     class Warn(val level: Int, val start: Long, val end: Long?)
@@ -163,6 +166,7 @@ object HomeWidgets {
                     it.getLong("date"), it.getString("icon"), it.optString("text"),
                     it.getDouble("lo"), it.getDouble("hi"),
                     it.getDouble("mm"), it.long("rise"), it.long("set"), it.optBoolean("polar"),
+                    it.optDouble("chance", 0.0), it.optDouble("wind", 0.0), it.optDouble("gust", 0.0),
                 )
             },
             warnings = o.getJSONArray("warnings").map {
@@ -849,7 +853,9 @@ object HomeWidgets {
             var loWidth = 34
             var hiWidth = 34
             var mmWidth = 54
-            fun free() = room - (nameWidth + 28 + loWidth + hiWidth + 12 + 8) - if (wet) mmWidth + 8 else 0
+            fun free() = room - (nameWidth + 28 + loWidth + hiWidth + 12 + 8) -
+                (if (wet) mmWidth + 8 else 0) -
+                (if (showDrone) 12 else 0)
             // Smal widget (4 av 5 rutor på en OnePlus, 250 dp): får inte
             // stapeln plats krymper kolumnerna till sitt innehåll, i stället
             // för att "2°4°" trycktes ihop och raden gick utanför.
@@ -901,6 +907,13 @@ object HomeWidgets {
                     // Osynlig men kvar: marginalerna (12 dp) håller isär
                     // lägst och högst.
                     dv.setViewVisibility(R.id.bar, View.INVISIBLE)
+                }
+                if (showDrone) {
+                    val dayStatus = DroneConditions.evaluateDay(d)
+                    dv.setViewVisibility(R.id.dronedot, View.VISIBLE)
+                    dv.setInt(R.id.dronedot, "setColorFilter", droneStatusColor(dayStatus, t.dark))
+                } else {
+                    dv.setViewVisibility(R.id.dronedot, View.GONE)
                 }
                 v.addView(R.id.days, dv)
             }
@@ -1562,6 +1575,7 @@ object HomeWidgets {
                     .put("date", day).put("icon", look.key).put("text", words(look.textRes))
                     .put("lo", rs.minOf { it.temp }).put("hi", rs.maxOf { it.temp })
                     .put("mm", amount).put("chance", rs.maxOf { it.chance })
+                    .put("wind", daytime.maxOf { it.wind }).put("gust", daytime.maxOf { it.gust })
                     .put("rise", sun?.first ?: JSONObject.NULL).put("set", sun?.second ?: JSONObject.NULL)
                     .put("polar", false)
             )

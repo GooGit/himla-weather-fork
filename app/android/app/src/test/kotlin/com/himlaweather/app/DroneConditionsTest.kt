@@ -178,4 +178,19 @@ class DroneConditionsTest {
         }
         assertNull(DroneConditions.evaluateRimeFrost(windyHours, days, now, zone))
     }
+
+    @Test
+    fun upcomingDaySuitability() {
+        val calm = HomeWidgets.Day(0, "00000", "Clear", 1.0, 5.0, 0.0, null, null, false, chance = 0.0, wind = 3.0, gust = 5.0)
+        assertEquals(DroneConditions.Status.GO, DroneConditions.evaluateDay(calm))
+
+        val lightRain = HomeWidgets.Day(0, "21000", "Drizzle", 1.0, 5.0, 0.6, null, null, false, chance = 0.4, wind = 3.0, gust = 5.0)
+        assertEquals(DroneConditions.Status.CAUTION, DroneConditions.evaluateDay(lightRain))
+
+        val rainy = HomeWidgets.Day(0, "32000", "Rain", 1.0, 5.0, 2.5, null, null, false, chance = 0.8, wind = 4.0, gust = 7.0)
+        assertEquals(DroneConditions.Status.NOGO, DroneConditions.evaluateDay(rainy))
+
+        val gusty = HomeWidgets.Day(0, "10000", "Partly", 2.0, 6.0, 0.0, null, null, false, chance = 0.0, wind = 7.0, gust = 13.0)
+        assertEquals(DroneConditions.Status.NOGO, DroneConditions.evaluateDay(gusty))
+    }
 }

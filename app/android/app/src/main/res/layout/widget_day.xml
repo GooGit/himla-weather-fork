@@ -69,4 +69,12 @@
         android:maxLines="1"
         android:textColor="#F2EEE8"
         android:textSize="14sp" />
+    <ImageView
+        android:id="@+id/dronedot"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_marginStart="6dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_drone_dot"
+        android:visibility="gone" />
 </LinearLayout>
