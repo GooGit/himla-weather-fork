@@ -246,6 +246,7 @@ class _SettingsPageState extends State<SettingsPage>
             (TipKind.garden, tr.setTipGarden, tr.setTipGardenHint),
             (TipKind.aurora, tr.setTipAurora, tr.setTipAuroraHint),
             (TipKind.mushroom, tr.setTipMushroom, tr.setTipMushroomHint),
+            (TipKind.drone, tr.setTipDrone, tr.setTipDroneHint),
           ])
             toggle(
               title,

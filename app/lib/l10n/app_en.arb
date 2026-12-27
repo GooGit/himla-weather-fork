@@ -697,5 +697,11 @@
   "favThunder1": "Rumbles and flashes, a wonderful show {when, select, evening{this evening} other{today}}!",
   "favThunder2": "Thunder this evening! Take a seat by the window and enjoy the light show.",
   "favThunder3": "A thunderstorm is brewing, just the way you like it.",
-  "favThunder4": "Thunder and lightning today. The best seat is indoors by the window."
+  "favThunder4": "Thunder and lightning today. The best seat is indoors by the window.",
+  "widgetDroneMode": "Drone mode",
+  "widgetDroneModeHint": "Shows flight status, hourly dots, and rime frost or sea smoke alerts on the large widget.",
+  "setTipDrone": "Drone photography",
+  "setTipDroneHint": "Tips when conditions favour rime frost on trees or sea smoke at dawn.",
+  "tipDroneRime": "Good chance of rime frost on trees {when} (sunrise {time}).",
+  "tipDroneSeaSmoke": "Chance of sea smoke ({score}%) {when} at dawn ({time})."
 }

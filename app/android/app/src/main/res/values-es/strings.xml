@@ -188,4 +188,22 @@
     <string name="channel_status">Temperatura en la barra de estado</string>
     <string name="channel_status_desc">Una notificación silenciosa que muestra la temperatura junto al reloj</string>
     <string name="status_off">Desactivar</string>
+    <string name="drone_go">Apto</string>
+    <string name="drone_caution">Precaución</string>
+    <string name="drone_nogo">No volar</string>
+    <string name="drone_light_clear">Buena luz</string>
+    <string name="drone_light_partly">Luz mixta</string>
+    <string name="drone_light_flat">Luz plana</string>
+    <string name="drone_reason_gusts">Rachas %1$s</string>
+    <string name="drone_reason_wind">Viento %1$s</string>
+    <string name="drone_reason_precip">Precipitación</string>
+    <string name="drone_reason_thunder">Tormenta</string>
+    <string name="drone_reason_cold">Batería fría</string>
+    <string name="drone_reason_fog">Niebla</string>
+    <string name="drone_line">Dron: %1$s · %2$s</string>
+    <string name="drone_line_short">Dron: %1$s</string>
+    <string name="drone_rime_today">Cencellada hoy · %1$s</string>
+    <string name="drone_rime_tomorrow">Cencellada mañana · %1$s</string>
+    <string name="drone_seasmoke_today">Humo marino %1$d%% · %2$s</string>
+    <string name="drone_seasmoke_tomorrow">Humo marino %1$d%% mañana · %2$s</string>
 </resources>

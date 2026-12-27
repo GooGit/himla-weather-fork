@@ -14,6 +14,9 @@ List<Hour> hours(
   double Function(DateTime)? temp,
   double Function(DateTime)? rain,
   double Function(DateTime)? cloud,
+  double Function(DateTime)? wind,
+  double? Function(DateTime)? humidity,
+  double? Function(DateTime)? dewPoint,
   double snow = 0,
 }) {
   final start = DateTime(now.year, now.month, now.day - 3);
@@ -29,11 +32,13 @@ List<Hour> hours(
           tempHigh: 9,
           precipitation: rain?.call(t) ?? 0,
           rainChance: (rain?.call(t) ?? 0) > 0 ? 0.9 : 0,
-          wind: 3,
-          gusts: 6,
+          wind: wind?.call(t) ?? 3,
+          gusts: (wind?.call(t) ?? 3) + 2,
           windFrom: 200,
           cloud: cloud?.call(t) ?? 80,
           snowShare: snow,
+          humidity: humidity?.call(t),
+          dewPoint: dewPoint?.call(t),
         );
       }(),
   ];
@@ -68,12 +73,14 @@ List<Tip> tips(
   Set<TipKind> enabled = const {...TipKind.values},
   AuroraForecast? aurora,
   double lat = 59.37,
+  double? lon,
   TyreRegion? tyres = TyreRegion.se,
 }) => dailyTips(
   hours: h,
   days: days,
   now: now,
   lat: lat,
+  lon: lon,
   sunFor: sunFor,
   enabled: enabled,
   aurora: aurora,
@@ -287,5 +294,48 @@ void main() {
       hours(now, rain: (t) => t.day == 4 && t.hour == 13 ? 1.5 : 0, snow: 1),
     ).single.text;
     expect(snow, startsWith('Snö onsdag,'));
+  });
+
+  test('drönartips: rimfrost och sjörök nära Norrköping', () {
+    // Rimfrost i december (var som helst).
+    final dec = DateTime(2026, 12, 10, 18);
+    final rimeHours = hours(
+      dec,
+      temp: (_) => -5.0,
+      wind: (_) => 2.0,
+      cloud: (_) => 20.0,
+      humidity: (_) => 97.0,
+      dewPoint: (_) => -5.4,
+    );
+    final rimeTips = tips(dec, rimeHours, enabled: {TipKind.drone});
+    expect(rimeTips.single.kind, TipKind.drone);
+    expect(rimeTips.single.text, contains('rimfrost'));
+
+    // Sjörök i oktober i Norrköping (men inte i Stockholm).
+    final oct = DateTime(2026, 10, 18, 6);
+    final fogHours = hours(
+      oct,
+      temp: (_) => 0.9,
+      wind: (_) => 2.5,
+      cloud: (_) => 5.0,
+      humidity: (_) => 95.0,
+      dewPoint: (_) => 0.2,
+    );
+    final norrkoping = tips(
+      oct,
+      fogHours,
+      enabled: {TipKind.drone},
+      lat: 58.59,
+      lon: 16.18,
+    );
+    expect(norrkoping.single.text, contains('sjörök'));
+    final stockholm = tips(
+      oct,
+      fogHours,
+      enabled: {TipKind.drone},
+      lat: 59.33,
+      lon: 18.07,
+    );
+    expect(stockholm, isEmpty);
   });
 }

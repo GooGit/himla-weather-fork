@@ -697,5 +697,11 @@
   "favThunder1": "Jyrinää ja salamoita, upea näytelmä {when, select, evening{tänä iltana} other{tänään}}!",
   "favThunder2": "Ukkosta illalla! Istu ikkunan ääreen ja nauti valonäytöksestä.",
   "favThunder3": "Ukkonen on nousemassa, juuri niin kuin tykkäät.",
-  "favThunder4": "Salamoita ja jyrinää tänään. Paras paikka on sisällä ikkunan ääressä."
+  "favThunder4": "Salamoita ja jyrinää tänään. Paras paikka on sisällä ikkunan ääressä.",
+  "widgetDroneMode": "Droonitila",
+  "widgetDroneModeHint": "Näyttää lentokelin, tuntipisteet sekä huurteen ja merisavun suuressa widgetissä.",
+  "setTipDrone": "Droonikuvaus",
+  "setTipDroneHint": "Vinkkaa kun puissa on huurre- tai aamunkoitossa merisavumahdollisuus.",
+  "tipDroneRime": "Hyvä mahdollisuus puuhuurtumiseen {when} (auringonnousu {time}).",
+  "tipDroneSeaSmoke": "Merisavun mahdollisuus ({score} %) {when} aamunkoitossa ({time})."
 }

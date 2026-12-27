@@ -186,4 +186,22 @@
     <string name="channel_status">Temperaturen i statusfeltet</string>
     <string name="channel_status_desc">Et lydløst varsel som viser temperaturen ved siden av klokken</string>
     <string name="status_off">Slå av</string>
+    <string name="drone_go">Bra</string>
+    <string name="drone_caution">Forsiktig</string>
+    <string name="drone_nogo">Ikke fly</string>
+    <string name="drone_light_clear">Godt lys</string>
+    <string name="drone_light_partly">Skiftende lys</string>
+    <string name="drone_light_flat">Flatt lys</string>
+    <string name="drone_reason_gusts">Kast %1$s</string>
+    <string name="drone_reason_wind">Vind %1$s</string>
+    <string name="drone_reason_precip">Nedbør</string>
+    <string name="drone_reason_thunder">Torden</string>
+    <string name="drone_reason_cold">Kaldt batteri</string>
+    <string name="drone_reason_fog">Tåke</string>
+    <string name="drone_line">Drone: %1$s · %2$s</string>
+    <string name="drone_line_short">Drone: %1$s</string>
+    <string name="drone_rime_today">Rimfrost i dag · %1$s</string>
+    <string name="drone_rime_tomorrow">Rimfrost i morgen · %1$s</string>
+    <string name="drone_seasmoke_today">Sjørøyk %1$d%% · %2$s</string>
+    <string name="drone_seasmoke_tomorrow">Sjørøyk %1$d%% i morgen · %2$s</string>
 </resources>

@@ -94,6 +94,10 @@ object HomeWidgets {
         val gust: Double,
         val dir: Double,
         val snow: Double,
+        val cloud: Double = 0.0,
+        val rh: Double? = null,
+        val dp: Double? = null,
+        val fog: Double = 0.0,
     ) {
         /** Som wet() i appens sammanfattning (likelyRain i blend.dart). */
         val wet get() = mm >= 0.1 && chance >= 0.2
@@ -146,10 +150,12 @@ object HomeWidgets {
             correction = if (o.has("correction")) o.getDouble("correction") else null,
             correctionHour = o.optLong("correctionHour"),
             hours = o.getJSONArray("hours").map {
+                fun JSONObject.dbl(key: String) = if (isNull(key) || !has(key)) null else getDouble(key)
                 Hour(
                     it.getLong("t"), it.getDouble("temp"), it.getString("icon"), it.getString("text"),
                     it.getDouble("mm"), it.getDouble("chance"), it.getDouble("wind"),
                     it.getDouble("gust"), it.getDouble("dir"), it.optDouble("snow", 0.0),
+                    it.optDouble("cloud", 0.0), it.dbl("rh"), it.dbl("dp"), it.optDouble("fog", 0.0),
                 )
             },
             days = o.getJSONArray("days").map {
@@ -201,6 +207,15 @@ object HomeWidgets {
 
     fun setOpacity(context: Context, opacity: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("opacitet", opacity).apply()
+        updateAll(context)
+    }
+
+    /** Drönarläge på den stora widgeten (flygstatus, timprickar, rimfrost/sjörök). */
+    fun droneMode(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("drone", false)
+
+    fun setDroneMode(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("drone", on).apply()
         updateAll(context)
     }
 
@@ -402,6 +417,76 @@ object HomeWidgets {
         },
     )
 
+    private fun droneStatusColor(status: DroneConditions.Status, dark: Boolean) = when (status) {
+        DroneConditions.Status.GO -> if (dark) 0xFF4CD964.toInt() else 0xFF28A745.toInt()
+        DroneConditions.Status.CAUTION -> 0xFFF08A24.toInt()
+        DroneConditions.Status.NOGO -> 0xFFE0382E.toInt()
+    }
+
+    private fun phenomenonColor(kind: DroneConditions.PhenomenonKind, dark: Boolean) = when (kind) {
+        DroneConditions.PhenomenonKind.RIME_FROST -> if (dark) 0xFF7DD3FC.toInt() else 0xFF0284C7.toInt()
+        DroneConditions.PhenomenonKind.SEA_SMOKE -> if (dark) 0xFF5EEAD4.toInt() else 0xFF0F766E.toInt()
+    }
+
+    private fun droneLine(
+        context: Context,
+        assessment: DroneConditions.FlightAssessment,
+        h: Hour,
+        unit: String,
+    ): String {
+        val status = Lang.get(
+            context,
+            when (assessment.status) {
+                DroneConditions.Status.GO -> R.string.drone_go
+                DroneConditions.Status.CAUTION -> R.string.drone_caution
+                DroneConditions.Status.NOGO -> R.string.drone_nogo
+            },
+        )
+        val detail = when (assessment.status) {
+            DroneConditions.Status.GO -> when (assessment.light) {
+                DroneConditions.LightQuality.CLEAR -> Lang.get(context, R.string.drone_light_clear)
+                DroneConditions.LightQuality.PARTLY -> Lang.get(context, R.string.drone_light_partly)
+                DroneConditions.LightQuality.FLAT -> Lang.get(context, R.string.drone_light_flat)
+                DroneConditions.LightQuality.DARK -> ""
+            }
+            else -> when (assessment.reason) {
+                DroneConditions.Reason.GUSTS -> Lang.get(
+                    context, R.string.drone_reason_gusts, "${Wind.value(h.gust, unit)} ${Wind.label(unit)}",
+                )
+                DroneConditions.Reason.WIND -> Lang.get(
+                    context, R.string.drone_reason_wind, "${Wind.value(h.wind, unit)} ${Wind.label(unit)}",
+                )
+                DroneConditions.Reason.PRECIP -> Lang.get(context, R.string.drone_reason_precip)
+                DroneConditions.Reason.THUNDER -> Lang.get(context, R.string.drone_reason_thunder)
+                DroneConditions.Reason.COLD -> Lang.get(context, R.string.drone_reason_cold)
+                DroneConditions.Reason.FOG -> Lang.get(context, R.string.drone_reason_fog)
+                DroneConditions.Reason.NONE -> ""
+            }
+        }
+        return if (detail.isEmpty()) {
+            Lang.get(context, R.string.drone_line_short, status)
+        } else {
+            Lang.get(context, R.string.drone_line, status, detail)
+        }
+    }
+
+    private fun phenomenonLine(context: Context, alert: DroneConditions.PhenomenonAlert): String {
+        val time = Lang.words(context).time(alert.targetTimeMs, zone)
+        return when (alert.kind) {
+            DroneConditions.PhenomenonKind.RIME_FROST -> Lang.get(
+                context,
+                if (alert.isTomorrow) R.string.drone_rime_tomorrow else R.string.drone_rime_today,
+                time,
+            )
+            DroneConditions.PhenomenonKind.SEA_SMOKE -> Lang.get(
+                context,
+                if (alert.isTomorrow) R.string.drone_seasmoke_tomorrow else R.string.drone_seasmoke_today,
+                alert.score,
+                time,
+            )
+        }
+    }
+
     /** Allt som behövs för att rita, räknat en gång per omritning. */
     private class Frame(
         val data: Data?,
@@ -409,8 +494,13 @@ object HomeWidgets {
         val theme: Theme,
         val hours: List<Hour>,
         val days: List<Day>,
+        val today: Day?,
         val rain: Pair<String, Boolean>?,
         val warning: Int,
+        val droneMode: Boolean,
+        val radarWetNow: Boolean,
+        val droneNow: DroneConditions.FlightAssessment?,
+        val phenomenon: DroneConditions.PhenomenonAlert?,
         val icons: (String) -> Bitmap?,
         val open: PendingIntent,
     )
@@ -490,11 +580,29 @@ object HomeWidgets {
             Intent(context, HimlaActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val todayDay = days.firstOrNull { it.date == today }
+        val droneOn = droneMode(context)
+        val radarWetNow = data != null && (radarNow(context, now)?.second ?: 0.0) >= 0.1
+        val droneNow = if (droneOn && hours.isNotEmpty()) {
+            DroneConditions.evaluateHour(hours.first(), todayDay, radarWet = radarWetNow)
+        } else {
+            null
+        }
+        val phenomenon = if (droneOn && data != null) {
+            DroneConditions.bestPhenomenon(data, now, zone)
+        } else {
+            null
+        }
         return Frame(
             data, now, theme, hours,
             days.filter { it.date > today },
+            todayDay,
             data?.let { rainLine(context, it, hours, now) },
             data?.let { warningLevel(context, it, now) } ?: 0,
+            droneOn,
+            radarWetNow,
+            droneNow,
+            phenomenon,
             { key -> cache.getOrPut(key) { BitmapFactory.decodeFile(File(dir, "$key.png").path) } },
             open,
         )
@@ -565,6 +673,8 @@ object HomeWidgets {
             if (layout == R.layout.widget_large) {
                 show(v, R.id.line2, false)
                 show(v, R.id.days, false)
+                show(v, R.id.dronerow, false)
+                show(v, R.id.phenomenonrow, false)
             }
             return v
         }
@@ -655,6 +765,27 @@ object HomeWidgets {
             v.setViewVisibility(R.id.warnrow, View.GONE)
         }
 
+        val showDrone = layout == R.layout.widget_large && f.droneMode && !compact && f.droneNow != null
+        if (layout == R.layout.widget_large) {
+            if (showDrone) {
+                val a = f.droneNow!!
+                show(v, R.id.dronerow, true)
+                v.setInt(R.id.dronedot, "setColorFilter", droneStatusColor(a.status, t.dark))
+                text(v, R.id.drone, droneLine(context, a, h0, data.windUnit), t.soft)
+            } else {
+                show(v, R.id.dronerow, false)
+            }
+            val phen = f.phenomenon
+            if (showDrone && phen != null) {
+                val color = phenomenonColor(phen.kind, t.dark)
+                show(v, R.id.phenomenonrow, true)
+                v.setInt(R.id.phenomenondot, "setColorFilter", color)
+                text(v, R.id.phenomenon, phenomenonLine(context, phen), color)
+            } else {
+                show(v, R.id.phenomenonrow, false)
+            }
+        }
+
         // Timraden efter hourCount: låg Mellan (Sonys 4×2 i rutnätet 5×8),
         // låg Mellan med dygn och vanlig Liten utan timmar.
         val hourRow = hasHours && hourCount > 0
@@ -676,6 +807,17 @@ object HomeWidgets {
                 text(hv, R.id.time, if (i == 0) Lang.get(context, R.string.now) else Lang.words(context).hourLabel(h.time, zone), t.soft)
                 f.icons(h.icon)?.let { hv.setImageViewBitmap(R.id.icon, it) }
                 text(hv, R.id.temp, deg(if (i == 0) temp else h.temp), t.ink)
+                if (showDrone) {
+                    val dayStart = startOfDay(h.time)
+                    val hDay = data.days.firstOrNull { it.date == dayStart } ?: f.today
+                    val status = DroneConditions.evaluateHour(
+                        h, hDay, radarWet = (i == 0 && f.radarWetNow),
+                    ).status
+                    hv.setViewVisibility(R.id.dronedot, View.VISIBLE)
+                    hv.setInt(R.id.dronedot, "setColorFilter", droneStatusColor(status, t.dark))
+                } else {
+                    hv.setViewVisibility(R.id.dronedot, View.GONE)
+                }
                 text(hv, R.id.mm, if (h.wet) mm(context, h.mm) else "", t.rain)
                 v.addView(R.id.hours, hv)
             }
@@ -700,7 +842,7 @@ object HomeWidgets {
             // ("Keskiviikko", "Wednesday", större text i telefonens
             // inställningar). Bredden går bara att ändra från Android 12.
             val s = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-            var nameWidth = if (s) max(72, textWidth(context, names, 14f, 700) + 2) else 72
+            var nameWidth = if (s) max(72, textWidth(context, names, 14f, 700) + 8) else 72
             val wet = shown.any { it.mm >= 0.1 }
             val mmTexts = shown.filter { it.mm >= 0.1 }.map { mm(context, it.mm) }
             // Lägst och högst 34 dp, mm-kolumnen 54 dp (+ 8 dp marginaler)
@@ -713,7 +855,7 @@ object HomeWidgets {
             // stapeln plats krymper kolumnerna till sitt innehåll, i stället
             // för att "2°4°" trycktes ihop och raden gick utanför.
             if (s && free() < 36) {
-                nameWidth = textWidth(context, names, 14f, 700) + 6
+                nameWidth = textWidth(context, names, 14f, 700) + 8
                 loWidth = textWidth(context, shown.map { deg(it.lo) }, 14f, 700) + 4
                 hiWidth = textWidth(context, shown.map { deg(it.hi) }, 14f, 700) + 4
                 mmWidth = min(54, textWidth(context, mmTexts + "–", 12.5f, 700) + 4)
@@ -838,7 +980,11 @@ object HomeWidgets {
      */
     private fun largeSteps(context: Context, f: Frame, width: Int): List<Pair<SizeF, RemoteViews>> {
         val wet = f.hours.take(5).any { it.wet }
-        return (2..LARGE_MAX_DAYS).map { n -> max(270, largeNeed({ lineHeight(context, it) }, n, wet, f.warning > 0)) to n }
+        val drone = f.droneMode && f.droneNow != null
+        val phen = drone && f.phenomenon != null
+        return (2..LARGE_MAX_DAYS).map { n ->
+            max(270, largeNeed({ lineHeight(context, it) }, n, wet, f.warning > 0, drone = drone, phenomenon = phen)) to n
+        }
             .distinctBy { it.first }
             .map { (h, n) -> SizeF(220f, h.toFloat()) to build(context, f, R.layout.widget_large, n, width = width) }
     }
@@ -851,13 +997,24 @@ object HomeWidgets {
      * linjerna, vindraden med). [line] ger en textrads höjd i dp för en
      * textstorlek i sp.
      */
-    internal fun largeNeed(line: (Float) -> Float, dayRows: Int, wet: Boolean, warn: Boolean): Int {
+    internal fun largeNeed(
+        line: (Float) -> Float,
+        dayRows: Int,
+        wet: Boolean,
+        warn: Boolean,
+        drone: Boolean = false,
+        phenomenon: Boolean = false,
+    ): Int {
         // Platsen (varningspricken 16 dp), läget, vinden och regnet, 3 dp
-        // emellan, och varningen i klartext.
+        // emellan, varningen i klartext, samt drönar- och fenomenrad.
         val column = maxOf(line(15f), 16f) + 3 + line(13f) + 3 + line(13f) + 3 + line(13.5f) +
-            if (warn) 3 + line(13f) else 0f
+            (if (warn) 3 + line(13f) else 0f) +
+            (if (drone) 3 + line(12.5f) else 0f) +
+            (if (phenomenon) 3 + line(12f) else 0f)
         val top = maxOf(58f, line(42f), column)
-        val hourRow = 17 + line(12.5f) + 36 + line(15f) + if (wet) 1 + line(11f) else 0f
+        val hourRow = 17 + line(12.5f) + 36 + line(15f) +
+            (if (drone) 7f else 0f) +
+            (if (wet) 1 + line(11f) else 0f)
         val days = 17f + 30 * dayRows
         // Kanterna (28 dp) och 4 dp för vindpilen, som kommer från ett annat
         // typsnitt och gör raden 2–3 dp högre (se mediumNeed).
@@ -1254,7 +1411,8 @@ object HomeWidgets {
     private fun forecastUrl(lat: Double, lon: Double) =
         "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
             "&hourly=temperature_2m,precipitation,precipitation_probability,cloud_cover," +
-            "wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code" +
+            "wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code," +
+            "relative_humidity_2m,dew_point_2m" +
             "&daily=sunrise,sunset&forecast_days=6&timezone=auto&timeformat=unixtime&wind_speed_unit=ms"
 
     private fun get(url: String): String {
@@ -1334,6 +1492,10 @@ object HomeWidgets {
         val gust = col("wind_gusts_10m")
         val dir = col("wind_direction_10m")
         val code = col("weather_code")
+        val rh = col("relative_humidity_2m")
+        val dp = col("dew_point_2m")
+        fun JSONArray?.optDbl(i: Int): Double? =
+            if (this == null || isNull(i)) null else getDouble(i)
         val daily = o.getJSONObject("daily")
         val rises = daily.getJSONArray("sunrise")
         val sets = daily.getJSONArray("sunset")
@@ -1348,7 +1510,8 @@ object HomeWidgets {
 
         /** [code] vid timmens start (dimman), [hourCode] under timmen (åskan). */
         class Row(val t: Long, val temp: Double, val mm: Double, val chance: Double, val cloud: Double,
-                  val wind: Double, val gust: Double, val dir: Double, val code: Int, val hourCode: Int) {
+                  val wind: Double, val gust: Double, val dir: Double, val code: Int, val hourCode: Int,
+                  val rh: Double?, val dp: Double?) {
             val snow get() = snowShare(this.temp)
             val thunder get() = this.hourCode in 95..99
         }
@@ -1363,19 +1526,23 @@ object HomeWidgets {
                 // Utan sannolikhet: regnar det räknas det som troligt.
                 if (prob == null || prob.isNull(j)) (if (amount >= 0.1) 0.7 else 0.0) else prob.getDouble(j) / 100,
                 cloud.at(i), wind.at(i), gust.at(j, wind.at(i)), dir.at(i), code.at(i).toInt(), code.at(j).toInt(),
+                rh.optDbl(i), dp.optDbl(i),
             )
         }
         val hourStart = now - now % 3_600_000L
         val hours = JSONArray()
         for (r in rows.filter { it.t >= hourStart }.take(48)) {
             val fall = Look.fall(r.mm, 0.5, 0.1, r.snow)
-            val look = Look(Look.cover(r.cloud), fall, night(r.t), r.thunder, fall == 0 && r.code in 45..48)
-            hours.put(
-                JSONObject()
-                    .put("t", r.t).put("temp", r.temp).put("icon", look.key).put("text", words(look.textRes))
-                    .put("mm", r.mm).put("chance", r.chance).put("wind", r.wind).put("gust", r.gust)
-                    .put("dir", r.dir).put("snow", r.snow)
-            )
+            val fog = r.code in 45..48
+            val look = Look(Look.cover(r.cloud), fall, night(r.t), r.thunder, fall == 0 && fog)
+            val ho = JSONObject()
+                .put("t", r.t).put("temp", r.temp).put("icon", look.key).put("text", words(look.textRes))
+                .put("mm", r.mm).put("chance", r.chance).put("wind", r.wind).put("gust", r.gust)
+                .put("dir", r.dir).put("snow", r.snow).put("cloud", r.cloud)
+                .put("fog", if (fog) 1.0 else 0.0)
+            if (r.rh != null) ho.put("rh", r.rh)
+            if (r.dp != null) ho.put("dp", r.dp)
+            hours.put(ho)
         }
         val days = JSONArray()
         val today = startOfDay(now)

@@ -2,7 +2,9 @@
 
 <img src="docs/assets/icon-round.png" alt="Himla Weather icon" width="160">
 
-# Himla Weather
+# Himla Weather (Drone Fork)
+
+> **Personal fork of [`mickes66/himla-weather`](https://github.com/mickes66/himla-weather)** adding sub-250g drone flying conditions and photography weather phenomenon alerts to the large Android home-screen widget and in-app tips.
 
 **The cosy weather app for the Nordics & Europe.** Free, open source, no ads, no account, no tracking.
 
@@ -25,6 +27,7 @@ Himla Weather blends up to 13 weather models instead of trusting a single one, a
 
 ## Contents
 
+- [Fork customizations (Drone mode)](#fork-customizations-drone-mode)
 - [Download](#download)
 - [Features](#features)
 - [Privacy](#privacy)
@@ -35,6 +38,20 @@ Himla Weather blends up to 13 weather models instead of trusting a single one, a
 - [Technical details](#technical-details)
 - [Related projects](#related-projects)
 - [License](#license)
+
+## Fork customizations (Drone mode)
+
+This fork extends the **Large Android home-screen widget** and **in-app everyday tips** for drone photography:
+
+- **Drone Mode Toggle (Widgets settings):** Enable/disable drone overlays on the Large widget without cluttering the default layout.
+- **At-a-Glance Flight Status (sub-250g class):** Header status dot and label (`Go` / `Caution` / `No-go`) based on sustained wind, gusts, precipitation (including radar nowcast), thunder, fog, and cold battery temperatures.
+- **Photo Light Quality:** Displays light conditions (`Good light` / `Mixed light` / `Flat light`) during active photo light (`sunrise − 30 min` to `sunset + 30 min`).
+- **Per-Hour Suitability Dots:** Subtle 4 dp green/amber/red dots beneath each of the 5 hourly temperatures in the Large widget.
+- **Special Photography Phenomena (shown only when in season & above threshold):**
+  - **Rime Frost (*Rimfrost / Dimfrost*):** Nov–Mar, any location — detects sub-zero humid/foggy overnight accretion with light winds followed by a dry, flyable morning.
+  - **Harbor Fog / Sea Smoke (*Sjörök / Älvdimma*):** Within ~35 km of Norrköping / Norsholm — peak autumn dawn scoring (Sep 20–Oct 31) plus winter cold-snap sea smoke (Nov–Feb).
+- **In-App Tips (`TipKind.drone`):** Surfaces dismissible Rime Frost and Sea Smoke tips in the app and can be toggled in *Settings → Everyday tips*.
+- **Weekday Label Fit:** Increased weekday column width padding in `HomeWidgets.kt` to prevent `"Wednesday"` clipping on wider system fonts.
 
 ## Download
 

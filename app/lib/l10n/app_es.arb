@@ -697,5 +697,11 @@
   "favThunder1": "Truenos y relámpagos, ¡un espectáculo maravilloso {when, select, evening{esta noche} other{hoy}}!",
   "favThunder2": "¡Tormenta esta noche! Siéntate junto a la ventana y disfruta del espectáculo de luces.",
   "favThunder3": "Se acerca una tormenta, como a ti te gusta.",
-  "favThunder4": "Truenos y relámpagos hoy. El mejor sitio es dentro, junto a la ventana."
+  "favThunder4": "Truenos y relámpagos hoy. El mejor sitio es dentro, junto a la ventana.",
+  "widgetDroneMode": "Modo dron",
+  "widgetDroneModeHint": "Muestra estado de vuelo, puntos horarios y avisos de cencellada o humo marino en el widget grande.",
+  "setTipDrone": "Fotografía con dron",
+  "setTipDroneHint": "Avisa cuando hay buenas condiciones de cencellada o humo marino al amanecer.",
+  "tipDroneRime": "Buena probabilidad de cencellada en los árboles {when} (amanecer {time}).",
+  "tipDroneSeaSmoke": "Probabilidad de humo marino ({score}%) {when} al amanecer ({time})."
 }

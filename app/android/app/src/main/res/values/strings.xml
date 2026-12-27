@@ -201,4 +201,23 @@
     <string name="channel_status">Temperature in the status bar</string>
     <string name="channel_status_desc">A silent notification that shows the temperature next to the clock</string>
     <string name="status_off">Turn off</string>
+    <!-- Drone mode on the large widget (DroneConditions.kt, HomeWidgets.kt). -->
+    <string name="drone_go">Go</string>
+    <string name="drone_caution">Caution</string>
+    <string name="drone_nogo">No-go</string>
+    <string name="drone_light_clear">Good light</string>
+    <string name="drone_light_partly">Mixed light</string>
+    <string name="drone_light_flat">Flat light</string>
+    <string name="drone_reason_gusts">Gusts %1$s</string>
+    <string name="drone_reason_wind">Wind %1$s</string>
+    <string name="drone_reason_precip">Precipitation</string>
+    <string name="drone_reason_thunder">Thunder</string>
+    <string name="drone_reason_cold">Cold battery</string>
+    <string name="drone_reason_fog">Fog</string>
+    <string name="drone_line">Drone: %1$s · %2$s</string>
+    <string name="drone_line_short">Drone: %1$s</string>
+    <string name="drone_rime_today">Rime frost today · %1$s</string>
+    <string name="drone_rime_tomorrow">Rime frost tomorrow · %1$s</string>
+    <string name="drone_seasmoke_today">Sea smoke %1$d%% · %2$s</string>
+    <string name="drone_seasmoke_tomorrow">Sea smoke %1$d%% tomorrow · %2$s</string>
 </resources>

@@ -199,4 +199,23 @@
     <string name="channel_status">Temperaturen i statusfältet</string>
     <string name="channel_status_desc">En tyst notis som visar temperaturen bredvid klockan</string>
     <string name="status_off">Stäng av</string>
+    <!-- Drönarläge på den stora widgeten (DroneConditions.kt, HomeWidgets.kt). -->
+    <string name="drone_go">Bra</string>
+    <string name="drone_caution">Tveksamt</string>
+    <string name="drone_nogo">Flyg ej</string>
+    <string name="drone_light_clear">Fint ljus</string>
+    <string name="drone_light_partly">Växlande ljus</string>
+    <string name="drone_light_flat">Platt ljus</string>
+    <string name="drone_reason_gusts">Byar %1$s</string>
+    <string name="drone_reason_wind">Vind %1$s</string>
+    <string name="drone_reason_precip">Nederbörd</string>
+    <string name="drone_reason_thunder">Åska</string>
+    <string name="drone_reason_cold">Kallt batteri</string>
+    <string name="drone_reason_fog">Dimma</string>
+    <string name="drone_line">Drönare: %1$s · %2$s</string>
+    <string name="drone_line_short">Drönare: %1$s</string>
+    <string name="drone_rime_today">Rimfrost idag · %1$s</string>
+    <string name="drone_rime_tomorrow">Rimfrost imorgon · %1$s</string>
+    <string name="drone_seasmoke_today">Sjörök %1$d%% · %2$s</string>
+    <string name="drone_seasmoke_tomorrow">Sjörök %1$d%% imorgon · %2$s</string>
 </resources>

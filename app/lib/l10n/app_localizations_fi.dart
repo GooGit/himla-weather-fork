@@ -2977,4 +2977,28 @@ class AppLocalizationsFi extends AppLocalizations {
   @override
   String get favThunder4 =>
       'Salamoita ja jyrinää tänään. Paras paikka on sisällä ikkunan ääressä.';
+
+  @override
+  String get widgetDroneMode => 'Droonitila';
+
+  @override
+  String get widgetDroneModeHint =>
+      'Näyttää lentokelin, tuntipisteet sekä huurteen ja merisavun suuressa widgetissä.';
+
+  @override
+  String get setTipDrone => 'Droonikuvaus';
+
+  @override
+  String get setTipDroneHint =>
+      'Vinkkaa kun puissa on huurre- tai aamunkoitossa merisavumahdollisuus.';
+
+  @override
+  String tipDroneRime(String when, String time) {
+    return 'Hyvä mahdollisuus puuhuurtumiseen $when (auringonnousu $time).';
+  }
+
+  @override
+  String tipDroneSeaSmoke(int score, String when, String time) {
+    return 'Merisavun mahdollisuus ($score %) $when aamunkoitossa ($time).';
+  }
 }

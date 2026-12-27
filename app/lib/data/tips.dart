@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:math' show min;
+import 'dart:math' show atan2, cos, min, pi, pow, sin, sqrt;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,7 +12,7 @@ import 'place_time.dart';
 import 'language.dart';
 
 /// Vardagstipsens slag; var och ett kan stängas av i inställningarna.
-enum TipKind { car, garden, aurora, mushroom }
+enum TipKind { car, garden, aurora, mushroom, drone }
 
 /// Ett vardagstips: [id] används för "visa inte igen", som gäller till och
 /// med [quietUntil].
@@ -71,6 +71,7 @@ List<Tip> dailyTips({
   List<Day> days = const [],
   required DateTime now,
   required double lat,
+  double? lon,
   required SunTimes Function(DateTime) sunFor,
   required Set<TipKind> enabled,
   AuroraForecast? aurora,
@@ -258,7 +259,208 @@ List<Tip> dailyTips({
       );
     }
   }
+
+  if (enabled.contains(TipKind.drone)) {
+    _addDroneTips(tips, hours: hours, now: now, today: today, lat: lat, lon: lon, sunFor: sunFor);
+  }
   return tips;
+}
+
+double _distanceKm(double lat1, double lon1, double lat2, double lon2) {
+  const r = 6371.0;
+  final dLat = (lat2 - lat1) * pi / 180;
+  final dLon = (lon2 - lon1) * pi / 180;
+  final a = pow(sin(dLat / 2), 2) +
+      cos(lat1 * pi / 180) * cos(lat2 * pi / 180) * pow(sin(dLon / 2), 2);
+  return 2 * r * atan2(sqrt(a), sqrt(1 - a));
+}
+
+double _droneTempMult(double temp) {
+  if (temp >= 7.0) return 0.0;
+  if (temp <= 2.0) return 1.0;
+  if (temp < 3.0) return 1.0 - (temp - 2.0) * 0.2;
+  return (0.8 - ((temp - 3.0) / 4.0) * 0.6).clamp(0.0, 1.0);
+}
+
+int _droneRiverFogScore({
+  required double tempDawn,
+  required double windDawn,
+  required double nightCloudAvg,
+  required double dpDiff,
+  required double precipDawnSum,
+}) {
+  final mult = _droneTempMult(tempDawn);
+  final sWind = switch (windDawn) {
+    >= 1.0 && <= 3.2 => 35,
+    >= 0.5 && < 1.0 => 28,
+    > 3.2 && <= 4.0 => 20,
+    < 0.5 => 18,
+    > 4.0 && <= 5.0 => 8,
+    _ => 0,
+  };
+  final sCloud = switch (nightCloudAvg) {
+    <= 15 => 30,
+    <= 30 => 24,
+    <= 50 => 15,
+    <= 75 => 6,
+    _ => 0,
+  };
+  final rawDp = switch (dpDiff) {
+    <= 0.8 => 25,
+    <= 1.5 => 20,
+    <= 2.5 => 12,
+    <= 4.0 => 5,
+    _ => 0,
+  };
+  final sDp = tempDawn >= 7.0
+      ? 0
+      : (tempDawn > 2.0 ? (rawDp * mult).round() : rawDp);
+  final sPrecip = precipDawnSum == 0.0 ? 10 : (precipDawnSum <= 0.2 ? 4 : 0);
+  return ((sWind + sCloud + sDp + sPrecip) * mult).round().clamp(0, 100);
+}
+
+String _hm(DateTime t) =>
+    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+void _addDroneTips(
+  List<Tip> tips, {
+  required List<Hour> hours,
+  required DateTime now,
+  required DateTime today,
+  required double lat,
+  required double? lon,
+  required SunTimes Function(DateTime) sunFor,
+}) {
+  // 1. Rime frost (Nov–Mar, any location).
+  if (now.month >= 11 || now.month <= 3) {
+    final todayRise = sunFor(today).rise ?? DateTime(today.year, today.month, today.day, 8);
+    final useTomorrow = !now.isBefore(todayRise.add(const Duration(hours: 2)));
+    final targetDay = useTomorrow ? today.add(const Duration(days: 1)) : today;
+    final targetRise =
+        sunFor(targetDay).rise ?? DateTime(targetDay.year, targetDay.month, targetDay.day, 8);
+    final prevEvening = targetDay.subtract(const Duration(hours: 2));
+    final buildup = [
+      for (final h in hours)
+        if (!h.time.isBefore(prevEvening) && !h.time.isAfter(targetRise)) h,
+    ];
+    final morning = [
+      for (final h in hours)
+        if (!h.time.isBefore(targetRise) &&
+            !h.time.isAfter(targetRise.add(const Duration(hours: 2))))
+          h,
+    ];
+    if (buildup.isNotEmpty && morning.isNotEmpty) {
+      final matching = buildup.where((h) {
+        final dpDiff = h.dewPoint == null ? null : (h.temperature - h.dewPoint!).abs();
+        final moist = (h.humidity != null && h.humidity! >= 94) ||
+            (dpDiff != null && dpDiff <= 1.2) ||
+            h.fogShare >= 0.3;
+        return h.temperature >= -10 &&
+            h.temperature <= -1.5 &&
+            moist &&
+            h.wind >= 0.4 &&
+            h.wind <= 3.5 &&
+            h.precipitation < 0.2;
+      }).length;
+      final minNeeded = useTomorrow ? 4 : min(2, buildup.length);
+      final dryMorning = morning.every((h) => h.precipitation < 0.2);
+      final flyable = morning.every((h) => h.wind <= 6.5 && h.gusts <= 10.0);
+      if (matching >= minNeeded &&
+          minNeeded > 0 &&
+          dryMorning &&
+          flyable &&
+          morning.first.temperature <= -0.5) {
+        tips.add(
+          Tip(
+            'drone-rime-${targetDay.toIso8601String()}',
+            TipKind.drone,
+            tr.tipDroneRime(useTomorrow ? tr.dayTomorrow : tr.dayToday, _hm(targetRise)),
+            targetDay,
+          ),
+        );
+      }
+    }
+  }
+
+  // 2. River fog / Sea smoke (within ~35 km of Norrköping / Norsholm).
+  if (lon == null || _distanceKm(lat, lon, 58.552, 16.103) > 35.0) return;
+  final isPeakAutumn = _between(now, 9, 20, 10, 31);
+  final isWinter = now.month >= 11 || now.month <= 2;
+  if (!isPeakAutumn && !isWinter) return;
+
+  final useTomorrow = now.hour >= 9;
+  final targetDay = useTomorrow ? today.add(const Duration(days: 1)) : today;
+  final targetRise =
+      sunFor(targetDay).rise ?? DateTime(targetDay.year, targetDay.month, targetDay.day, 7);
+  final srHour = targetRise.hour;
+  final dayHours = [
+    for (final h in hours)
+      if (h.time.year == targetDay.year &&
+          h.time.month == targetDay.month &&
+          h.time.day == targetDay.day)
+        h,
+  ];
+  final dawn = [
+    for (final h in dayHours)
+      if (h.time.hour >= srHour - 1 && h.time.hour <= srHour + 1) h,
+  ];
+  if (dawn.isEmpty) return;
+  final night = [
+    for (final h in dayHours)
+      if (h.time.hour < srHour) h,
+  ];
+  final tempDawn = dawn.map((h) => h.temperature).reduce(min);
+  final dps = [for (final h in dawn) ?h.dewPoint];
+  final rhs = [for (final h in dawn) ?h.humidity];
+  final double dpDiff;
+  if (dps.isNotEmpty) {
+    dpDiff = (tempDawn - dps.reduce(min)).abs();
+  } else if (rhs.isNotEmpty) {
+    final maxRh = rhs.reduce((a, b) => a > b ? a : b);
+    dpDiff = ((100.0 - maxRh) / 5.0).clamp(0.0, 20.0);
+  } else {
+    return;
+  }
+  final windDawn = dawn.fold(0.0, (a, h) => a + h.wind) / dawn.length;
+  final gustDawn = dawn.map((h) => h.gusts).reduce((a, b) => a > b ? a : b);
+  final nightCloudAvg = night.isNotEmpty
+      ? night.fold(0.0, (a, h) => a + h.cloud) / night.length
+      : dawn.fold(0.0, (a, h) => a + h.cloud) / dawn.length;
+  final precipSum = dawn.fold(0.0, (a, h) => a + h.precipitation);
+
+  final int score;
+  if (isPeakAutumn) {
+    score = _droneRiverFogScore(
+      tempDawn: tempDawn,
+      windDawn: windDawn,
+      nightCloudAvg: nightCloudAvg,
+      dpDiff: dpDiff,
+      precipDawnSum: precipSum,
+    );
+  } else {
+    if (tempDawn > -6.0 || windDawn > 3.5 || gustDawn > 6.5 || dpDiff > 2.0 || precipSum > 0.1) {
+      score = 0;
+    } else {
+      final base = _droneRiverFogScore(
+        tempDawn: tempDawn,
+        windDawn: windDawn,
+        nightCloudAvg: nightCloudAvg,
+        dpDiff: dpDiff,
+        precipDawnSum: precipSum,
+      );
+      score = (base + (tempDawn <= -10.0 ? 10 : 0)).clamp(0, 100);
+    }
+  }
+  if (score >= 50) {
+    tips.add(
+      Tip(
+        'drone-seasmoke-${targetDay.toIso8601String()}',
+        TipKind.drone,
+        tr.tipDroneSeaSmoke(score, useTomorrow ? tr.dayTomorrow : tr.dayToday, _hm(targetRise)),
+        targetDay,
+      ),
+    );
+  }
 }
 
 /// "Visa inte igen": tips-id → till och med vilket datum.

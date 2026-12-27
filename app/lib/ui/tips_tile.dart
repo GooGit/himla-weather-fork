@@ -18,6 +18,7 @@ class TipsTile extends StatelessWidget {
     TipKind.garden => Glyph.apple,
     TipKind.aurora => Glyph.aurora,
     TipKind.mushroom => Glyph.mushroom,
+    TipKind.drone => Glyph.wind,
   };
 
   @override

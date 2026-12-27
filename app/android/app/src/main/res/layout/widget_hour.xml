@@ -32,6 +32,14 @@
         android:maxLines="1"
         android:textColor="#F2EEE8"
         android:textSize="15sp" />
+    <ImageView
+        android:id="@+id/dronedot"
+        android:layout_width="4dp"
+        android:layout_height="4dp"
+        android:layout_marginTop="3dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_drone_dot"
+        android:visibility="gone" />
     <TextView
         android:id="@+id/mm"
         android:layout_width="wrap_content"

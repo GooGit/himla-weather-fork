@@ -186,4 +186,22 @@
     <string name="channel_status">Lämpötila tilarivillä</string>
     <string name="channel_status_desc">Hiljainen ilmoitus, joka näyttää lämpötilan kellon vieressä</string>
     <string name="status_off">Poista käytöstä</string>
+    <string name="drone_go">Hyvä</string>
+    <string name="drone_caution">Varo</string>
+    <string name="drone_nogo">Ei lentoa</string>
+    <string name="drone_light_clear">Hyvä valo</string>
+    <string name="drone_light_partly">Vaihteleva valo</string>
+    <string name="drone_light_flat">Tasainen valo</string>
+    <string name="drone_reason_gusts">Puuskat %1$s</string>
+    <string name="drone_reason_wind">Tuuli %1$s</string>
+    <string name="drone_reason_precip">Sade</string>
+    <string name="drone_reason_thunder">Ukkonen</string>
+    <string name="drone_reason_cold">Kylmä akku</string>
+    <string name="drone_reason_fog">Sumu</string>
+    <string name="drone_line">Drooni: %1$s · %2$s</string>
+    <string name="drone_line_short">Drooni: %1$s</string>
+    <string name="drone_rime_today">Huurre tänään · %1$s</string>
+    <string name="drone_rime_tomorrow">Huurre huomenna · %1$s</string>
+    <string name="drone_seasmoke_today">Merisavu %1$d%% · %2$s</string>
+    <string name="drone_seasmoke_tomorrow">Merisavu %1$d%% huomenna · %2$s</string>
 </resources>

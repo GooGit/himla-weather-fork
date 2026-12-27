@@ -3919,5 +3919,48 @@
   "favThunder4": "Blixt och dunder idag. Bästa platsen är inne vid fönstret.",
   "@favThunder4": {
     "description": "Favoritväder: glad rad i sammanfattningen när ett väder man valt verkligen är här. Åska på dagen."
+  },
+  "widgetDroneMode": "Drönarläge",
+  "@widgetDroneMode": {
+    "description": "Brytare på sidan Widgetar för drönarstatus på den stora widgeten."
+  },
+  "widgetDroneModeHint": "Visar flygstatus, timprickar samt rimfrost och sjörök på den stora widgeten.",
+  "@widgetDroneModeHint": {
+    "description": "Förklaring till drönarläge på sidan Widgetar."
+  },
+  "setTipDrone": "Drönarfoto",
+  "@setTipDrone": {
+    "description": "Vardagstips i Inställningar: rimfrost och sjörök för drönarfoto."
+  },
+  "setTipDroneHint": "Tipsar när det är chans till rimfrost på träd eller sjörök i gryningen.",
+  "@setTipDroneHint": {
+    "description": "Förklaring till vardagstipset för drönarfoto."
+  },
+  "tipDroneRime": "Goda chanser till rimfrost på träden {when} (soluppgång {time}).",
+  "@tipDroneRime": {
+    "description": "Vardagstips när natten ger rimfrost och morgonen går att flyga.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tipDroneSeaSmoke": "Chans till sjörök ({score} %) {when} vid gryningen ({time}).",
+  "@tipDroneSeaSmoke": {
+    "description": "Vardagstips när älvdimma eller sjörök väntas vid gryningen.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

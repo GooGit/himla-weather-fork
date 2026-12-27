@@ -2983,4 +2983,28 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get favThunder4 =>
       'Truenos y relámpagos hoy. El mejor sitio es dentro, junto a la ventana.';
+
+  @override
+  String get widgetDroneMode => 'Modo dron';
+
+  @override
+  String get widgetDroneModeHint =>
+      'Muestra estado de vuelo, puntos horarios y avisos de cencellada o humo marino en el widget grande.';
+
+  @override
+  String get setTipDrone => 'Fotografía con dron';
+
+  @override
+  String get setTipDroneHint =>
+      'Avisa cuando hay buenas condiciones de cencellada o humo marino al amanecer.';
+
+  @override
+  String tipDroneRime(String when, String time) {
+    return 'Buena probabilidad de cencellada en los árboles $when (amanecer $time).';
+  }
+
+  @override
+  String tipDroneSeaSmoke(int score, String when, String time) {
+    return 'Probabilidad de humo marino ($score%) $when al amanecer ($time).';
+  }
 }

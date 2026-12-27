@@ -2974,4 +2974,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get favThunder4 =>
       'Thunder and lightning today. The best seat is indoors by the window.';
+
+  @override
+  String get widgetDroneMode => 'Drone mode';
+
+  @override
+  String get widgetDroneModeHint =>
+      'Shows flight status, hourly dots, and rime frost or sea smoke alerts on the large widget.';
+
+  @override
+  String get setTipDrone => 'Drone photography';
+
+  @override
+  String get setTipDroneHint =>
+      'Tips when conditions favour rime frost on trees or sea smoke at dawn.';
+
+  @override
+  String tipDroneRime(String when, String time) {
+    return 'Good chance of rime frost on trees $when (sunrise $time).';
+  }
+
+  @override
+  String tipDroneSeaSmoke(int score, String when, String time) {
+    return 'Chance of sea smoke ($score%) $when at dawn ($time).';
+  }
 }

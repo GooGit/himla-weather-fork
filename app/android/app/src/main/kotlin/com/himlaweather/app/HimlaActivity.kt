@@ -207,6 +207,14 @@ class HimlaActivity : FlutterActivity() {
                             handler.post { result.success(null) }
                         }.start()
                     }
+                    "droneMode" -> result.success(HomeWidgets.droneMode(applicationContext))
+                    "setDroneMode" -> {
+                        val on = call.argument<Boolean>("on") == true
+                        Thread {
+                            HomeWidgets.setDroneMode(applicationContext, on)
+                            handler.post { result.success(null) }
+                        }.start()
+                    }
                     else -> result.notImplemented()
                 }
             }

@@ -697,5 +697,11 @@
   "favThunder1": "Buldring og lyn, et herlig skuespill {when, select, evening{i kveld} other{i dag}}!",
   "favThunder2": "Torden i kveld! Sett deg ved vinduet og nyt lysshowet.",
   "favThunder3": "Det trekker opp til torden, akkurat slik du liker det.",
-  "favThunder4": "Lyn og torden i dag. Den beste plassen er inne ved vinduet."
+  "favThunder4": "Lyn og torden i dag. Den beste plassen er inne ved vinduet.",
+  "widgetDroneMode": "Dronemodus",
+  "widgetDroneModeHint": "Viser flystatus, timeprikker og rimfrost eller sjørøyk på den store widgeten.",
+  "setTipDrone": "Dronefoto",
+  "setTipDroneHint": "Tipser når forholdene ligger til rette for rimfrost eller sjørøyk ved daggry.",
+  "tipDroneRime": "Gode sjanser for rimfrost på trærne {when} (soloppgang {time}).",
+  "tipDroneSeaSmoke": "Sjanse for sjørøyk ({score} %) {when} ved daggry ({time})."
 }

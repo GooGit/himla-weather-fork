@@ -35,4 +35,13 @@ class LargeNeedTest {
         assertTrue(need(4, warn = true) > base)
         assertTrue(need(4, scale = 1.3f) > base)
     }
+
+    @Test
+    fun dronarlägeOchFenomenKraverMer() {
+        val base = need(4)
+        val withDrone = HomeWidgets.largeNeed({ line(it) }, 4, wet = false, warn = false, drone = true)
+        val withPhen = HomeWidgets.largeNeed({ line(it) }, 4, wet = false, warn = false, drone = true, phenomenon = true)
+        assertTrue(withDrone > base)
+        assertTrue(withPhen > withDrone)
+    }
 }

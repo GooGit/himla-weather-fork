@@ -842,6 +842,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           days: f.days,
           now: now,
           lat: f.lat,
+          lon: f.lon,
           sunFor: (t) => _sun(f, t),
           enabled: AppSettings.current.tips,
           aurora: _aurora,

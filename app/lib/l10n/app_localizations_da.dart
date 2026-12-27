@@ -2960,4 +2960,28 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get favThunder4 =>
       'Lyn og torden i dag. Den bedste plads er inde ved vinduet.';
+
+  @override
+  String get widgetDroneMode => 'Dronetilstand';
+
+  @override
+  String get widgetDroneModeHint =>
+      'Viser flyvestatus, timeprikker og rimfrost eller sørøg på den store widget.';
+
+  @override
+  String get setTipDrone => 'Dronefoto';
+
+  @override
+  String get setTipDroneHint =>
+      'Giver tips når forholdene er gode for rimfrost eller sørøg ved daggry.';
+
+  @override
+  String tipDroneRime(String when, String time) {
+    return 'Gode chancer for rimfrost på træerne $when (solopgang $time).';
+  }
+
+  @override
+  String tipDroneSeaSmoke(int score, String when, String time) {
+    return 'Chance for sørøg ($score %) $when ved daggry ($time).';
+  }
 }

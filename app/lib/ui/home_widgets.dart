@@ -134,6 +134,10 @@ Future<void> updateHomeWidgets({
             'gust': h.gusts,
             'dir': h.windFrom,
             'snow': h.snowShare,
+            'cloud': h.cloud,
+            'rh': ?h.humidity,
+            'dp': ?h.dewPoint,
+            'fog': h.fogShare,
           },
       ],
       'days': [
@@ -224,6 +228,23 @@ Future<WidgetOpacity> homeWidgetOpacity() async {
 Future<void> setHomeWidgetOpacity(WidgetOpacity opacity) async {
   try {
     await _channel.invokeMethod('setOpacity', {'opacity': opacity.name});
+  } on MissingPluginException {
+    // Inte Android.
+  }
+}
+
+/// Drönarläge på den stora widgeten (flygstatus, timprickar, rimfrost/sjörök).
+Future<bool> homeWidgetDroneMode() async {
+  try {
+    return await _channel.invokeMethod<bool>('droneMode') ?? false;
+  } on MissingPluginException {
+    return false;
+  }
+}
+
+Future<void> setHomeWidgetDroneMode(bool on) async {
+  try {
+    await _channel.invokeMethod('setDroneMode', {'on': on});
   } on MissingPluginException {
     // Inte Android.
   }

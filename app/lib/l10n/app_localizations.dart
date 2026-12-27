@@ -4305,6 +4305,24 @@ abstract class AppLocalizations {
   /// In sv, this message translates to:
   /// **'Blixt och dunder idag. Bästa platsen är inne vid fönstret.'**
   String get favThunder4;
+
+  /// Drönarläge på den stora widgeten.
+  String get widgetDroneMode;
+
+  /// Förklaring till drönarläge på den stora widgeten.
+  String get widgetDroneModeHint;
+
+  /// Vardagstips: drönarfoto (rimfrost och sjörök).
+  String get setTipDrone;
+
+  /// Förklaring till vardagstipset för drönarfoto.
+  String get setTipDroneHint;
+
+  /// Tips om rimfrost för drönarfoto.
+  String tipDroneRime(String when, String time);
+
+  /// Tips om sjörök / älvdimma för drönarfoto.
+  String tipDroneSeaSmoke(int score, String when, String time);
 }
 
 class _AppLocalizationsDelegate
